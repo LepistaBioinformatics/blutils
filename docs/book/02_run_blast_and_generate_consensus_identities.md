@@ -1,5 +1,9 @@
 # Run BLAST and generate consensus taxonomic identities
 
+<!-- blutils:param label="Database directory" default="blutils_db" -->
+<!-- blutils:param label="SRA run" default="SRR20752596" -->
+<!-- blutils:param label="Results directory" default="output" -->
+
 Based on the Blutils database, we can run BLAST and generate consensus
 taxonomic identities with a single command.
 
@@ -32,13 +36,13 @@ Options:
 
       --out-format <OUT_FORMAT>
           The output file format
-          
-          [default: json]
 
           Possible values:
           - json:  JSON format
           - jsonl: JSONL format
           - yaml:  Yaml format
+          
+          [default: json]
 
       --taxon <TAXON>
           This option checks the higher taxon which the consensus search should be based
@@ -50,7 +54,7 @@ Options:
           - custom:     Custom values must be provided by the user
 
   -c, --custom-taxon-cutoff-file <CUSTOM_TAXON_CUTOFF_FILE>
-          
+          YAML (.yaml/.yml) or JSON file with custom taxon cutoffs (required with `--taxon custom`)
 
       --strategy <STRATEGY>
           The strategy to be used
@@ -94,7 +98,7 @@ Options:
 For now, we will download an example SRA data using the
 [`fastq-dump`](https://hpc.nih.gov/apps/sratoolkit.html) tool:
 
-```bash
+```bash interactive
 mkdir -p data/SRA
 cd data/SRA
 
@@ -111,7 +115,7 @@ script](./pipelines/run_qc.sh) as an example. To ensure that the pipeline is
 working, install the dependencies using the `install_deps.sh` script in the
 [`pipelines`](./pipelines) directory.
 
-```bash
+```bash interactive
 mkdir -p data
 cd data
 export PIPELINE_URL="https://raw.githubusercontent.com/LepistaBioinformatics/blutils/refs/heads/main/docs/book/pipelines/run_qc.sh"
@@ -167,7 +171,7 @@ we will use this file as the query for the BLAST and consensus identity
 generation. For this, we will use the `blu blastn run-with-consensus` command
 as follows:
 
-```bash
+```bash interactive
 mkdir -p output
 
 cat data/qc/SRR20752596/06_chimera/SRR20752596.nonchimeras.fasta | \
@@ -175,14 +179,24 @@ cat data/qc/SRR20752596/06_chimera/SRR20752596.nonchimeras.fasta | \
     --log-level error \
     --threads 12 \
     blastn run-with-consensus \
-    --tax-file blutils_db/blutils_db/16S_ribosomal_RNA.blutils.json \
+    --tax-file blutils_db/tax_db/16S_ribosomal_RNA.blutils.json \
     --database blutils_db/blast_db/16S_ribosomal_RNA \
     --taxon bacteria \
     --strategy relaxed \
-    --blast-out-file output/blast.out.tsv \
+    --blast-out-file output/blast.out \
     --out-format json \
     --word-size 11 \
     -f | jq > output/blutils.out.json
+```
+
+The `--tax-file` and `--database` paths above follow the manual path of the
+[previous chapter](./01_create_blutils_database.md). For a database created with
+`blu build-db download`, use the two paths that command prints when it finishes,
+for example:
+
+```bash interactive
+    --tax-file blutils_db/16S_ribosomal_RNA.blutils.json \
+    --database blutils_db/16S_ribosomal_RNA/16S_ribosomal_RNA \
 ```
 
 The output file is `output/blutils.out.json` and contains the consensus
@@ -234,7 +248,7 @@ identities for the query sequences as follows:
   "config": {
     "isConfig": true,
     "runId": "b324fab1-a9b7-4cdb-b1f3-f8f35b6b22b3",
-    "blutilsVersion": "8.3.1",
+    "blutilsVersion": "9.0.0",
     "subjectReads": "16S_ribosomal_RNA",
     "taxon": "bacteria",
     "outFormat": "6 qseqid saccver staxid pident length mismatch gapopen qstart qend sstart send evalue bitscore",
@@ -284,12 +298,35 @@ The `consensusBeans` field contains the following fields:
 
 The `config` field contains the analysis configuration.
 
+## Rebuilding the consensus without running BLAST again
+
+`blu blastn run-with-consensus` keeps the raw BLAST result in the file given to
+`--blast-out-file`. To try another `--strategy` or `--taxon`, build the
+consensus again from that file with `blu blastn build-consensus`, which does not
+need BLAST+:
+
+```bash interactive
+blu blastn build-consensus output/blast.out \
+    --tax-file blutils_db/tax_db/16S_ribosomal_RNA.blutils.json \
+    --taxon bacteria \
+    --strategy cautious \
+    --blutils-out-file output/blutils-cautious
+```
+
+The result is written to `output/blutils-cautious.json`; `--out-format` also
+accepts `jsonl` and `yaml`.
+
+> Blutils sets the extension of both files itself: `.out` for
+> `--blast-out-file` and the one of `--out-format` for `--blutils-out-file`.
+> Anything after the last dot of the name you give is replaced, so prefer names
+> without dots (`blutils-cautious`, not `blutils.cautious`).
+
 ## Converting to tabular format
 
 As default `Blutils` outputs the results in JSON format, but users can convert
 to a tabular format using the `blu blastn build-tabular` command as follows:
 
-```bash
+```bash interactive
 cat output/blutils.out.json | \
     blu blastn build-tabular | \
     column -t | \

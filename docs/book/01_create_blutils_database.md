@@ -1,7 +1,87 @@
 # Create Blutils Database
 
+<!-- blutils:param label="Database directory" default="blutils_db" -->
+
 Blutils is a blastn wrapper, so it needs a blast database together the NCBI
 taxonomies to build the Blutils database.
+
+## Quick path: download a standard marker database
+
+Blutils ships a catalog of the marker databases NCBI publishes as ready-made
+BLAST databases (16S, ITS, 18S, 28S, LSU and SSU). List them with:
+
+```bash
+blu build-db list
+```
+
+```bash
+ID                    MARKER  GROUP                 TAXON       DESCRIPTION
+ncbi-16s              16S     Bacteria and Archaea  bacteria    16S ribosomal RNA from Bacteria and Archaea type strains
+ncbi-lsu-prokaryotes  LSU     Bacteria and Archaea  bacteria    Large subunit ribosomal RNA (23S) from Prokaryotes
+ncbi-its-fungi        ITS     Fungi                 fungi       Internal transcribed spacer region (ITS) from Fungi type and reference material
+ncbi-18s-fungi        18S     Fungi                 fungi       18S ribosomal RNA (SSU) from Fungi type and reference material
+ncbi-28s-fungi        28S     Fungi                 fungi       28S ribosomal RNA (LSU) from Fungi type and reference material
+ncbi-its-eukaryotes   ITS     Eukaryotes            eukaryotes  Internal transcribed spacer region (ITS) from Eukaryotes
+ncbi-ssu-eukaryotes   SSU     Eukaryotes            eukaryotes  Small subunit ribosomal RNA (18S) from Eukaryotes
+ncbi-lsu-eukaryotes   LSU     Eukaryotes            eukaryotes  Large subunit ribosomal RNA (28S) from Eukaryotes
+```
+
+`--marker ITS` keeps a single marker, `--remote` adds the current number of
+sequences, download size and last update date read from NCBI, and
+`--format json` prints the listing as JSON. The same catalog is browsable on the
+Databases page of the
+[online viewer](https://lepistabioinformatics.github.io/blutils-ui/), which also
+shows the commands below for the database you pick.
+
+Then download one by its id:
+
+```bash interactive
+blu build-db download ncbi-16s -o blutils_db
+```
+
+This single command downloads the BLAST database and the NCBI taxonomy dump,
+verifies both against the MD5 checksums published by NCBI, extracts them and
+builds the Blutils taxonomy database. It needs `curl`, `tar` and NCBI BLAST+ on
+the host. The taxonomy dump is a large download (about 175 MB compressed and
+2.4 GB extracted). The output directory ends up as:
+
+```bash interactive
+blutils_db/
+├── archives/                        # the downloaded .tar.gz files
+├── 16S_ribosomal_RNA/               # the BLAST database
+├── new_taxdump/                     # the NCBI taxonomy dump
+├── 16S_ribosomal_RNA.blutils.json   # the Blutils taxonomy database
+├── 16S_ribosomal_RNA.non-mapped.tsv # taxids that could not be mapped
+└── ncbi-16s.manifest.json           # source URLs, checksums and versions
+```
+
+When it finishes, the command prints the `blu blastn run-with-consensus` call
+that uses these files:
+
+```bash interactive
+blu blastn run-with-consensus query.fna \
+    -d blutils_db/16S_ribosomal_RNA/16S_ribosomal_RNA \
+    -t blutils_db/16S_ribosomal_RNA.blutils.json \
+    --taxon bacteria --strategy cautious \
+    --blast-out-file blast.out --blutils-out-file result
+```
+
+Useful options:
+
+- `--skip-build` stops after downloading and extracting; BLAST+ is not needed.
+- `--force` downloads, extracts and builds again. Without it, archives that
+  still match the NCBI checksum are not downloaded again, so running the
+  command later only fetches what NCBI has updated.
+- `--drop-non-linnaean-taxonomies`, `--skip-taxid` and `--replace-rank` are
+  passed to the build and behave as in `blu build-db blu` (described below).
+
+Several databases can share one output directory: the taxonomy dump is
+downloaded once.
+
+The rest of this chapter describes the manual path, which is still the way to
+build a Blutils database from a BLAST database that is not in the catalog.
+
+## Manual path
 
 Here we will see how to create the Blutils database based on NCBI taxonomy dump
 file (available in the NCBI FTP
@@ -13,13 +93,13 @@ file (available in the NCBI FTP
 
 First, create a directory to store the databases:
 
-```bash
-mkdir -p blutils_db/{new_taxdump,blast_db,blutils_db}
+```bash interactive
+mkdir -p blutils_db/{new_taxdump,blast_db,tax_db}
 ```
 
 Then, download the NCBI taxonomy dump file and the 16S database:
 
-```bash
+```bash interactive
 curl ftp://ftp.ncbi.nlm.nih.gov/pub/taxonomy/new_taxdump/new_taxdump.tar.gz \
     --output blutils_db/new_taxdump/new_taxdump.tar.gz
 
@@ -35,7 +115,7 @@ curl ftp://ftp.ncbi.nlm.nih.gov/blast/db/16S_ribosomal_RNA.tar.gz.md5 \
 
 Verify the integrity of the downloaded files:
 
-```bash
+```bash interactive
 cd blutils_db/new_taxdump
 md5sum -c new_taxdump.tar.gz.md5
 
@@ -49,7 +129,7 @@ If the files are corrupted, download them again.
 
 Now, decompress the 16S database:
 
-```bash
+```bash interactive
 tar -xzf blutils_db/blast_db/16S_ribosomal_RNA.tar.gz -C blutils_db/blast_db
 ```
 
@@ -75,7 +155,7 @@ total 278M
 
 And decompress the taxdump:
 
-```bash
+```bash interactive
 tar -xzf blutils_db/new_taxdump/new_taxdump.tar.gz -C blutils_db/new_taxdump
 ```
 
@@ -110,9 +190,28 @@ blu build-db blu --help
 ```
 
 Note the subpath `blu` after the `blu build-db` command. This is needed because
-blutils contains additional commands used to generate databases for Kraken2 and
-QIIME2 (such functionalities will not be covered in this tutorial). See `blu
-build-db --help` for more information.
+`blu build-db` groups every database command:
+
+```bash
+Build the blast database as a pre-requisite for the blastn command
+
+Usage: blu build-db <COMMAND>
+
+Commands:
+  blu       Build the Blutils database
+  qiime2    Build QIIME database from the Blutils database
+  kraken2   Build Kraken2 database from the Blutils database
+  list      List the reference databases available for download
+  download  Download a reference database and build its Blutils database
+  help      Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
+```
+
+`list` and `download` are the quick path described above. `qiime2` and `kraken2`
+convert a Blutils database to the formats of those tools and are not covered in
+this tutorial.
 
 Now, the output for the `blu build-db blu --help` command should be close to:
 
@@ -159,11 +258,11 @@ Options:
 
 Then, we can build the database using the `blu build-db blu` command:
 
-```bash
+```bash interactive
 blu build-db blu \
     blutils_db/blast_db/16S_ribosomal_RNA \
     blutils_db/new_taxdump \
-    blutils_db/blutils_db/16S_ribosomal_RNA
+    blutils_db/tax_db/16S_ribosomal_RNA
 ```
 
 > **NCBI taxonomy changes (2025).** Current taxdumps no longer have the
@@ -174,7 +273,7 @@ blu build-db blu \
 > non-Linnaean ranks such as `cellular-root` are kept in every lineage; use
 > `--skip-taxid 131567` or `--drop-non-linnaean-taxonomies` to remove them.
 
-`Blutils` will create two files at the `blutils_db/blutils_db` directory:
+`Blutils` will create two files at the `blutils_db/tax_db` directory:
 
 - `16S_ribosomal_RNA.blutils.json`: a JSON file containing the taxonomies
   database.
@@ -186,7 +285,7 @@ the following:
 
 ```json
 {
-  "blutilsVersion": "8.3.1",
+  "blutilsVersion": "9.0.0",
   "ignoreTaxids": null,
   "replaceRank": null,
   "dropNonLinnaeanTaxonomies": false,
