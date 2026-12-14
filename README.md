@@ -35,19 +35,21 @@ Commands:
 
 Options:
       --log-level <LOG_LEVEL>
+          
 
       --log-file <LOG_FILE>
+          
 
       --log-format <LOG_FORMAT>
-          [default: ansi]
-
           Possible values:
           - ansi:  ANSI format
           - jsonl: JSON Lines format
+          
+          [default: ansi]
 
   -t, --threads <THREADS>
           Maximum number of threads for the whole run. BLAST chunks, the consensus step and the database builders run within this limit
-
+          
           [default: 1]
 
   -h, --help
@@ -69,6 +71,19 @@ blu check linux
 
 Note: Currently the system check is available only for linux systems and assumes
 that dependencies could be evoked directly from terminal.
+
+## Get a reference database
+
+Blutils can download the standard marker databases published by NCBI (16S, ITS,
+18S, 28S, LSU and SSU) and build its taxonomy database in one step:
+
+```bash
+blu build-db list
+blu build-db download ncbi-16s -o blutils_db
+```
+
+The download needs `curl` and `tar`. See the first chapter of the book for the
+output layout and the options.
 
 ## Read the Book
 

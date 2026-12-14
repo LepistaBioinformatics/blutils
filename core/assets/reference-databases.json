@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "taxonomy": {
+    "provider": "ncbi",
+    "name": "new_taxdump",
+    "archiveUrl": "https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/new_taxdump/new_taxdump.tar.gz",
+    "md5Url": "https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/new_taxdump/new_taxdump.tar.gz.md5"
+  },
+  "databases": [
+    {
+      "id": "ncbi-16s",
+      "provider": "ncbi",
+      "marker": "16S",
+      "group": "Bacteria and Archaea",
+      "description": "16S ribosomal RNA from Bacteria and Archaea type strains",
+      "blastDatabaseName": "16S_ribosomal_RNA",
+      "taxon": "bacteria",
+      "archiveUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/16S_ribosomal_RNA.tar.gz",
+      "md5Url": "https://ftp.ncbi.nlm.nih.gov/blast/db/16S_ribosomal_RNA.tar.gz.md5",
+      "metadataUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/16S_ribosomal_RNA-nucl-metadata.json"
+    },
+    {
+      "id": "ncbi-lsu-prokaryotes",
+      "provider": "ncbi",
+      "marker": "LSU",
+      "group": "Bacteria and Archaea",
+      "description": "Large subunit ribosomal RNA (23S) from Prokaryotes",
+      "blastDatabaseName": "LSU_prokaryote_rRNA",
+      "taxon": "bacteria",
+      "archiveUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/LSU_prokaryote_rRNA.tar.gz",
+      "md5Url": "https://ftp.ncbi.nlm.nih.gov/blast/db/LSU_prokaryote_rRNA.tar.gz.md5",
+      "metadataUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/LSU_prokaryote_rRNA-nucl-metadata.json"
+    },
+    {
+      "id": "ncbi-its-fungi",
+      "provider": "ncbi",
+      "marker": "ITS",
+      "group": "Fungi",
+      "description": "Internal transcribed spacer region (ITS) from Fungi type and reference material",
+      "blastDatabaseName": "ITS_RefSeq_Fungi",
+      "taxon": "fungi",
+      "archiveUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/ITS_RefSeq_Fungi.tar.gz",
+      "md5Url": "https://ftp.ncbi.nlm.nih.gov/blast/db/ITS_RefSeq_Fungi.tar.gz.md5",
+      "metadataUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/ITS_RefSeq_Fungi-nucl-metadata.json"
+    },
+    {
+      "id": "ncbi-18s-fungi",
+      "provider": "ncbi",
+      "marker": "18S",
+      "group": "Fungi",
+      "description": "18S ribosomal RNA (SSU) from Fungi type and reference material",
+      "blastDatabaseName": "18S_fungal_sequences",
+      "taxon": "fungi",
+      "archiveUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/18S_fungal_sequences.tar.gz",
+      "md5Url": "https://ftp.ncbi.nlm.nih.gov/blast/db/18S_fungal_sequences.tar.gz.md5",
+      "metadataUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/18S_fungal_sequences-nucl-metadata.json"
+    },
+    {
+      "id": "ncbi-28s-fungi",
+      "provider": "ncbi",
+      "marker": "28S",
+      "group": "Fungi",
+      "description": "28S ribosomal RNA (LSU) from Fungi type and reference material",
+      "blastDatabaseName": "28S_fungal_sequences",
+      "taxon": "fungi",
+      "archiveUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/28S_fungal_sequences.tar.gz",
+      "md5Url": "https://ftp.ncbi.nlm.nih.gov/blast/db/28S_fungal_sequences.tar.gz.md5",
+      "metadataUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/28S_fungal_sequences-nucl-metadata.json"
+    },
+    {
+      "id": "ncbi-its-eukaryotes",
+      "provider": "ncbi",
+      "marker": "ITS",
+      "group": "Eukaryotes",
+      "description": "Internal transcribed spacer region (ITS) from Eukaryotes",
+      "blastDatabaseName": "ITS_eukaryote_sequences",
+      "taxon": "eukaryotes",
+      "archiveUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/ITS_eukaryote_sequences.tar.gz",
+      "md5Url": "https://ftp.ncbi.nlm.nih.gov/blast/db/ITS_eukaryote_sequences.tar.gz.md5",
+      "metadataUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/ITS_eukaryote_sequences-nucl-metadata.json"
+    },
+    {
+      "id": "ncbi-ssu-eukaryotes",
+      "provider": "ncbi",
+      "marker": "SSU",
+      "group": "Eukaryotes",
+      "description": "Small subunit ribosomal RNA (18S) from Eukaryotes",
+      "blastDatabaseName": "SSU_eukaryote_rRNA",
+      "taxon": "eukaryotes",
+      "archiveUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/SSU_eukaryote_rRNA.tar.gz",
+      "md5Url": "https://ftp.ncbi.nlm.nih.gov/blast/db/SSU_eukaryote_rRNA.tar.gz.md5",
+      "metadataUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/SSU_eukaryote_rRNA-nucl-metadata.json"
+    },
+    {
+      "id": "ncbi-lsu-eukaryotes",
+      "provider": "ncbi",
+      "marker": "LSU",
+      "group": "Eukaryotes",
+      "description": "Large subunit ribosomal RNA (28S) from Eukaryotes",
+      "blastDatabaseName": "LSU_eukaryote_rRNA",
+      "taxon": "eukaryotes",
+      "archiveUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/LSU_eukaryote_rRNA.tar.gz",
+      "md5Url": "https://ftp.ncbi.nlm.nih.gov/blast/db/LSU_eukaryote_rRNA.tar.gz.md5",
+      "metadataUrl": "https://ftp.ncbi.nlm.nih.gov/blast/db/LSU_eukaryote_rRNA-nucl-metadata.json"
+    }
+  ]
+}

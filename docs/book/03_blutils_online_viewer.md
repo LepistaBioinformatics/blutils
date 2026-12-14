@@ -12,9 +12,22 @@ Open the viewer at:
 https://lepistabioinformatics.github.io/blutils-ui/
 ```
 
+The navigation bar at the top leads to its three pages:
+
+- **Explorer**: opens a result file and explores it. It is the page the viewer
+  starts on, and most of this chapter is about it.
+- **Databases**: the catalog of reference databases Blutils can download and
+  build for you, with the commands to use each one (see the Databases page
+  section below).
+- **Docs**: this book, with commands you can adapt and copy (see the Docs page
+  section below).
+
+The other two items, **Bioinformatics Tools** and **Blutils**, open the lab's
+site and the Blutils repository on GitHub in a new tab.
+
 ## Opening a result
 
-Choose the `blutils.consensus.json` file produced by your run and click **View
+On the **Explorer** page, choose the `blutils.consensus.json` file produced by your run and click **View
 results**. To try the viewer without a file of your own, click **Load a sample
 dataset**. It opens the ZymoBIOMICS mock community ITS run, classified with the
 relaxed strategy, from the Blutils benchmark.
@@ -23,8 +36,9 @@ relaxed strategy, from the Blutils benchmark.
 
 A result can also be opened from a link: add `?p=<url of a result file>` to the
 viewer address. The current view, group and filter are kept in the address too
-(`?v=`, `?g=`, `?f=`), so a link brings anyone back to exactly what you are
-looking at.
+(`?v=`, `?g=`, `?f=`), and so are the List / Charts switch and the chosen chart
+(`?m=`, `?c=`), so a link brings anyone back to exactly what you are looking
+at.
 
 While a result is open, **Reset** (top right, in the navigation bar) closes it
 and returns to this screen.
@@ -186,6 +200,57 @@ It shows:
   accessions of the reference sequences that support it.
 
 ![Record details](./images/blutils-ui-09.png)
+
+## The Databases page
+
+**Databases**, in the navigation bar, lists the marker databases that NCBI
+publishes as ready-made BLAST databases (16S, ITS, 18S, 28S, LSU and SSU) and
+that Blutils can download and build for you. Each entry shows its marker, the
+group of organisms it covers, a short description and its id.
+
+To find a database, type in **Filter databases** (it matches the id, the marker,
+the group and the description) or click a marker chip below the box; **All**
+shows every marker again. The two filters work together.
+
+Click a database to select it. The address then carries its id
+(`?db=ncbi-its-fungi`), so the selection can be shared as a link. The panel on
+the right shows:
+
+- the provider, the group and the suggested value for `--taxon`;
+- the number of sequences, the compressed size and the date of the last update.
+  These three figures are read from NCBI at the moment you select the database,
+  so they describe what you would download today. If NCBI cannot be reached,
+  the page says so and the commands remain available;
+- **Source archive**, a link to the file that is downloaded.
+
+Below it, **Run it in the CLI** gives the four commands that take you from
+nothing to a classified result: install the CLI, check the host, download and
+build the database, and classify your sequences. Type where the database should
+live in **Output directory** and the last two commands follow it, including the
+paths of the BLAST database and of the Blutils taxonomy database. Leave it empty
+to use `./blutils-db`. Each command has a **Copy** button that puts it on the
+clipboard.
+
+![The Databases page with a database selected](./images/blutils-ui-14.png)
+
+The same catalog is available in the CLI: `blu build-db list` prints it, and
+`blu build-db download <id> -o <dir>` downloads and builds the chosen database.
+See [Create the Blutils database](./01_create_blutils_database.md) for what the
+command writes and for its options.
+
+## The Docs page
+
+**Docs**, in the navigation bar, shows this book inside the viewer. The list on
+the left moves between the chapters.
+
+Every code block has a **Copy** button. Chapters whose commands depend on values
+of your own, such as the directory of the database, show a panel at the top
+with one field per value. Type your value and the commands of the page follow
+it, with what you typed highlighted in violet; clear the field to go back to the
+default. The panel stays at the top while you scroll, and a value typed in one
+chapter is kept when you move to another chapter that uses it.
+
+![Command parameters in the Docs page](./images/blutils-ui-15.png)
 
 ## Theme
 
