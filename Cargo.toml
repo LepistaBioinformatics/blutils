@@ -14,7 +14,7 @@ resolver = "2"
 
 [workspace.package]
 
-version = "9.0.0"
+version = "9.1.0"
 edition = "2021"
 authors = ["Samuel Galvão Elias <sgelias@outlook.com>"]
 license = "Apache-2.0"

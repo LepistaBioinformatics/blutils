@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [9.1.0] - 2026-12-14
+
+### 🚀 Features
+
+- *(build-db)* List and download reference marker databases
+
+### 📚 Documentation
+
+- *(book)* Refresh the online viewer guide and screenshots
+- *(book)* Retake viewer screenshots with the transparent navbar
+- *(book)* Cover the reference databases, interactive commands and the current CLI
+- *(book)* Translate the book into Portuguese, Spanish and Chinese
+
+### ⚙️ Miscellaneous Tasks
+
+- Recreate publish-all.sh and pass the crates.io token
+
 ## [9.0.0] - 2026-11-02
 
 ### 🐛 Bug Fixes
@@ -32,6 +49,7 @@ All notable changes to this project will be documented in this file.
 ### ⚙️ Miscellaneous Tasks
 
 - Run tests and clippy on push and pull requests
+- Release
 
 ## [8.3.1] - 2025-05-21
 
