@@ -1,0 +1,21 @@
+#!/bin/sh
+# Fake `curl`: serves the file named like the last segment of the URL from
+# FAKE_REMOTE_DIR, to `--output DEST` when given and to stdout otherwise.
+dest=""
+while [ $# -gt 1 ]; do
+    case "$1" in
+        --output) dest="$2"; shift ;;
+        --retry) shift ;;
+    esac
+    shift
+done
+file="$FAKE_REMOTE_DIR/${1##*/}"
+if [ ! -f "$file" ]; then
+    echo "curl: (22) The requested URL returned error: 404" >&2
+    exit 22
+fi
+if [ -n "$dest" ]; then
+    cat "$file" >"$dest"
+else
+    cat "$file"
+fi

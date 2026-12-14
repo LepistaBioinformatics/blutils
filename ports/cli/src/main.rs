@@ -126,6 +126,12 @@ fn main() -> Result<()> {
             db_builder::Commands::Kraken2(args) => {
                 db_builder::build_kraken_db_from_ncbi_files_cmd(args)
             }
+            db_builder::Commands::List(args) => {
+                db_builder::list_reference_databases_cmd(args)
+            }
+            db_builder::Commands::Download(args) => {
+                db_builder::download_reference_database_cmd(args)
+            }
         },
         Opts::Blastn(blast_args) => match blast_args.run_blast {
             blast::Commands::RunWithConsensus(sub_args) => {
@@ -623,6 +629,94 @@ mod tests {
 
         let res = Cli::try_parse_from(["blu", "build-db", "kraken2", "db"]);
         assert_eq!(err_kind(res), ErrorKind::MissingRequiredArgument);
+    }
+
+    #[test]
+    fn build_db_list_defaults_to_offline_table_without_filter() {
+        let cli = Cli::try_parse_from(["blu", "build-db", "list"]).unwrap();
+        let debug = debug_of(&cli);
+
+        assert!(debug.contains("List("), "{debug}");
+        assert!(debug.contains("marker: None"), "{debug}");
+        assert!(debug.contains("remote: false"), "{debug}");
+        assert!(debug.contains("format: Table"), "{debug}");
+    }
+
+    #[test]
+    fn build_db_list_parses_marker_remote_and_json_format() {
+        let cli = Cli::try_parse_from([
+            "blu", "build-db", "list", "-m", "ITS", "--remote", "--format",
+            "json",
+        ])
+        .unwrap();
+        let debug = debug_of(&cli);
+
+        assert!(debug.contains(r#"marker: Some("ITS")"#), "{debug}");
+        assert!(debug.contains("remote: true"), "{debug}");
+        assert!(debug.contains("format: Json"), "{debug}");
+
+        let res = Cli::try_parse_from([
+            "blu", "build-db", "list", "--format", "yaml",
+        ]);
+        assert_eq!(err_kind(res), ErrorKind::InvalidValue);
+    }
+
+    #[test]
+    fn build_db_download_requires_id_and_output_directory() {
+        let cli = Cli::try_parse_from([
+            "blu", "build-db", "download", "ncbi-16s", "-o", "refdb",
+        ])
+        .unwrap();
+        let debug = debug_of(&cli);
+
+        assert!(debug.contains("Download("), "{debug}");
+        assert!(debug.contains(r#"id: "ncbi-16s""#), "{debug}");
+        assert!(debug.contains(r#"output_directory: "refdb""#), "{debug}");
+        assert!(debug.contains("force: false"), "{debug}");
+        assert!(debug.contains("skip_build: false"), "{debug}");
+        assert!(debug.contains("skip_taxid: None"), "{debug}");
+        assert!(debug.contains("replace_rank: None"), "{debug}");
+
+        let res =
+            Cli::try_parse_from(["blu", "build-db", "download", "ncbi-16s"]);
+        assert_eq!(err_kind(res), ErrorKind::MissingRequiredArgument);
+
+        let res =
+            Cli::try_parse_from(["blu", "build-db", "download", "-o", "refdb"]);
+        assert_eq!(err_kind(res), ErrorKind::MissingRequiredArgument);
+    }
+
+    #[test]
+    fn build_db_download_parses_force_skip_build_and_build_options() {
+        let cli = Cli::try_parse_from([
+            "blu",
+            "build-db",
+            "download",
+            "ncbi-its-fungi",
+            "-o",
+            "refdb",
+            "-f",
+            "--skip-build",
+            "-d",
+            "-s",
+            "131567",
+            "-r",
+            "clade=cl",
+        ])
+        .unwrap();
+        let debug = debug_of(&cli);
+
+        assert!(debug.contains("force: true"), "{debug}");
+        assert!(debug.contains("skip_build: true"), "{debug}");
+        assert!(
+            debug.contains("drop_non_linnaean_taxonomies: Some(true)"),
+            "{debug}"
+        );
+        assert!(debug.contains("skip_taxid: Some([131567])"), "{debug}");
+        assert!(
+            debug.contains(r#"replace_rank: Some(["clade=cl"])"#),
+            "{debug}"
+        );
     }
 
     #[test]

@@ -7,9 +7,24 @@ use tracing::{debug, error, info, warn};
 pub fn check_host_requirements(
     level: Option<&str>,
 ) -> Result<(), MappedErrors> {
-    let dependencies =
-        vec![("ncbi-blast+", "blastn"), ("ncbi-blast+", "blastdbcmd")];
+    check_dependencies(
+        vec![("ncbi-blast+", "blastn"), ("ncbi-blast+", "blastdbcmd")],
+        level,
+    )
+}
 
+/// Checks the tools `blu build-db download` shells out to.
+#[tracing::instrument(name = "Checking download requirements", skip(level))]
+pub fn check_download_requirements(
+    level: Option<&str>,
+) -> Result<(), MappedErrors> {
+    check_dependencies(vec![("curl", "curl"), ("tar", "tar")], level)
+}
+
+fn check_dependencies(
+    dependencies: Vec<(&str, &str)>,
+    level: Option<&str>,
+) -> Result<(), MappedErrors> {
     let mut missing = Vec::<(&str, &str)>::new();
     let mut installed = Vec::<(&str, &str)>::new();
 

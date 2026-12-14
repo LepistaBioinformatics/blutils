@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fake `tar`: delegates to the system `tar`. It only exists so the fake
+# `which` resolves the name.
+PATH=/usr/bin:/bin exec tar "$@"
